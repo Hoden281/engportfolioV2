@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>1 lb combat robot | Max Hoden</title>
+    <meta name="description" content="A one-pound combat robot with a spinning weapon, by Max Hoden.">
+    <link rel="icon" href="../src/icon.svg" type="image/svg+xml">
+    <script>
+      // Set the mode before anything paints. A saved choice wins, then the
+      // visitor's own reduced-motion setting.
+      (function () {
+        var m = null;
+        try { m = localStorage.getItem("mode"); } catch (e) {}
+        if (!m) m = matchMedia("(prefers-reduced-motion: reduce)").matches ? "simple" : "full";
+        document.documentElement.dataset.mode = m;
+      })();
+    </script>
+    <script type="module" src="../src/project.js"></script>
+  </head>
+  <body>
+<!--project-->
+  </body>
+</html>

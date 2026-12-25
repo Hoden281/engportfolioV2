@@ -1,0 +1,18 @@
+@import './fonts.css';
+@import './full.css';
+@import './simple.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+canvas { display: block; }
+[hidden] { display: none !important; }
+
+/* Both versions of the home page are in the HTML. The mode picks one. */
+[data-mode='full'] main.simple,
+[data-mode='simple'] main.full,
+[data-mode='simple'] .gears,
+[data-mode='simple'] .rack { display: none; }
