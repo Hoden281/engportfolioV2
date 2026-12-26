@@ -64,8 +64,8 @@ const fullHome = () => `
       <div class="stage-head">
         <h2 id="projects-title">Projects</h2>
         <p>
-          <span class="for-mouse">Hover over one to run it.</span>
-          <span class="for-tap">Tap one to run it.</span>
+          <span class="for-mouse">Hover over one to run it, then drag it to turn it.</span>
+          <span class="for-tap">Tap one to run it, then drag it to turn it.</span>
         </p>
       </div>
       <canvas class="stage-canvas" aria-hidden="true"></canvas>

@@ -1,10 +1,12 @@
 // The model on a project page, sitting on a rotary table. Dragging sideways
-// turns the table and dragging up or down tilts the view.
+// turns the table and dragging up or down tilts the view. The whole thing also
+// slides a little with your hand.
 import * as THREE from 'three';
 import { makeScene, tablePaint } from './scene.js';
 import { rigs } from './rigs/index.js';
 import { applyCad, clearStandinNote } from './cad.js';
 import { setLook, clamp } from './kit.js';
+import { Slide } from './hold.js';
 
 const FOV = 24;
 
@@ -71,6 +73,7 @@ export async function mountViewer(page) {
   measure();
 
   const view = { yaw: -0.7, tilt: 0.34, yawV: 0, tiltV: 0, pull: 0, pullGoal: 0 };
+  const slide = new Slide();
   let dirty = true;
   let running = false;
   let visible = true;
@@ -112,7 +115,12 @@ export async function mountViewer(page) {
     if (rig.step(dt)) moving = true;
     else rig.explode(view.pull);
 
+    const held = grab && document.documentElement.dataset.mode === 'full' ? { x: grab.x - grab.x0, y: grab.y - grab.y0 } : null;
+    if (slide.step(dt, held)) moving = true;
+
     if (moving) {
+      const { clientWidth: w, clientHeight: h } = canvas;
+      camera.setViewOffset(w, h, -slide.x, -slide.y, w, h);
       spin.rotation.y = view.yaw;
       const narrow = Math.min(1, camera.aspect);
       const fit = (radius * ((bed.visible ? 1.27 : 0.98) + view.pull * 0.55)) / Math.sin(THREE.MathUtils.degToRad(FOV / 2)) / narrow;
@@ -133,7 +141,7 @@ export async function mountViewer(page) {
 
   let grab = null;
   canvas.addEventListener('pointerdown', (e) => {
-    grab = { x: e.clientX, y: e.clientY, t: performance.now() };
+    grab = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() };
     canvas.setPointerCapture(e.pointerId);
     canvas.classList.add('is-held');
     wake();
@@ -148,7 +156,7 @@ export async function mountViewer(page) {
     view.tilt = clamp(view.tilt + dy, 0.03, 1.25);
     view.yawV = view.yawV * 0.6 + (dx / dt) * 0.4;
     view.tiltV = view.tiltV * 0.6 + (dy / dt) * 0.4;
-    grab = { x: e.clientX, y: e.clientY, t: now };
+    Object.assign(grab, { x: e.clientX, y: e.clientY, t: now });
     dirty = true;
   });
   const drop = () => {
