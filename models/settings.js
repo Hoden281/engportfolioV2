@@ -4,7 +4,7 @@
 //          'y' if it stands along Y (SolidWorks' default)
 //   turn   degrees to rotate about vertical so the front faces +X
 //   parts  optional, per part:
-//            role   'hot' (orange), 'cast', 'steel', 'dark', or 'rubber'
+//            role   'hot' (the motion colour), 'cast', 'steel', 'dark', or 'rubber'
 //            pivot  [x, y, z] of the joint or axle, in the file's own units.
 //                   Weapons, wheels, and flywheels default to their centre.
 export const settings = {

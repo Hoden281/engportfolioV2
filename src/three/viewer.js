@@ -13,7 +13,7 @@ function rotaryTable(r) {
   const group = new THREE.Group();
   const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.16, 96), tablePaint.top);
   top.position.y = -0.08;
-  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.07, 0.34, 96), new THREE.MeshStandardMaterial({ color: 0x24493b, roughness: 0.75 }));
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.07, 0.34, 96), tablePaint.skirt);
   skirt.position.y = -0.33;
   top.receiveShadow = skirt.receiveShadow = true;
   group.add(top, skirt);

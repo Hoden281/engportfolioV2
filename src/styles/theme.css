@@ -1,0 +1,10 @@
+/* The palette. The 3D models and the gears read these too, so changing
+   --motion here changes it everywhere. */
+:root {
+  --raven: #000000;
+  --soot: #2e2e2e;
+  --slate: #4b4b4b;
+  --ash: #7d7d7d;
+  --silver: #bfbfbf;
+  --motion: #7b3fe4; /* royal violet: things that move */
+}

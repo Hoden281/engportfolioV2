@@ -53,11 +53,13 @@ export const activities = [
   },
 ];
 
+export const experienceIntro = 'Product engineering at John Deere, manufacturing for a combat robotics team, and a mechanical engineering degree in progress at Iowa State.';
+
 export const skills = [
-  ['Fabrication', 'CNC mill and lathe, 3D printing, carbon fiber layup, sheet metal (laser cut, SendCutSend), woodworking and metal shop trained'],
-  ['Design and analysis', 'SolidWorks, Fusion, FEA, MATLAB, manufacturing drawings'],
-  ['Programming', 'Python (PySerial, OpenCV, instrument control, data processing), C/C++, Java, XML'],
-  ['Testing', 'Hardware in the loop (HiL), ecu-test, multimeter, bench power supplies, test automation'],
+  ['Fabrication', ['CNC mill and lathe', '3D printing', 'Carbon fiber layup', 'Sheet metal (laser cut, SendCutSend)', 'Woodworking', 'Metal shop']],
+  ['Design', ['SolidWorks', 'Fusion', 'FEA', 'MATLAB', 'Manufacturing drawings']],
+  ['Programming', ['Python', 'PySerial', 'OpenCV', 'Instrument control', 'Data processing', 'C/C++', 'Java', 'XML']],
+  ['Testing', ['Hardware in the loop (HiL)', 'ecu-test', 'Multimeter', 'Bench power supplies', 'Test automation']],
 ];
 
 // `id` must match the folder in /models, the file in /projects, and the rig in

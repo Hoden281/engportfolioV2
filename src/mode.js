@@ -33,15 +33,12 @@ export function setupAnchors() {
   go();
 }
 
-// The header holds only the switch until the visitor leaves the first screen,
-// and changes colour when it passes over the dark slab.
+// The header holds only the switch until the visitor leaves the first screen.
 export function setupHeader() {
   const header = document.querySelector('.pendant');
-  const slab = document.querySelector('.slab');
   const hero = document.querySelector('.hero');
   const update = () => {
     header.classList.toggle('is-open', !hero || scrollY > innerHeight * 0.55);
-    header.classList.toggle('on-slab', !!slab && slab.getBoundingClientRect().top < 48);
   };
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', update);

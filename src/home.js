@@ -18,7 +18,6 @@ const load = async () => {
   } catch (error) {
     console.error(error);
     stage.classList.add('no-3d'); // names, summaries, and links still work
-    dispatchEvent(new Event('scroll'));
   }
 };
 const watcher = new IntersectionObserver((entries) => {

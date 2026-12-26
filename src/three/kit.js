@@ -1,9 +1,10 @@
 // Building blocks for the stand-in models: chamfered plates, shafts, bolts, and
-// the materials. Colour carries meaning: anything that does the work is orange.
+// the materials. Colour carries meaning: anything that does the work is in the motion colour.
 import * as THREE from 'three';
+import { theme } from '../theme.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const INK = 0x10281f;
+const INK = theme.raven;
 const solid = (color, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({
   color, roughness, metalness, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
 });
@@ -14,16 +15,16 @@ const flat = (color) => new THREE.MeshBasicMaterial({
 // Two looks: painted (full site) and drawing (simple mode, black line on white).
 const LOOKS = {
   painted: {
-    cast: solid(0xd3dccd, 0.75),
-    steel: solid(0xa7b8ae, 0.38, 0.45),
-    dark: solid(0x24493b, 0.7),
-    rubber: solid(0x1a2f27, 0.9),
-    hot: solid(0xff5a1f, 0.5),
-    corn: solid(0xffb52b, 0.5),
-    ball: solid(0xd4ea35, 0.95),
-    seam: solid(0xf7faee, 0.9),
-    tin: solid(0xdfe6e1, 0.3, 0.55),
-    label: solid(0x2f7d5f, 0.4, 0.2),
+    cast: solid(theme.silver, 0.75),
+    steel: solid(theme.ash, 0.38, 0.45),
+    dark: solid(theme.slate, 0.7),
+    rubber: solid(theme.soot, 0.9),
+    hot: solid(theme.motion, 0.5),
+    corn: solid(theme.silver, 0.5),
+    ball: solid(theme.motion, 0.95),
+    seam: solid(theme.silver, 0.9),
+    tin: solid(theme.silver, 0.3, 0.55),
+    label: solid(theme.slate, 0.4, 0.2),
     spark: new THREE.MeshBasicMaterial({ color: 0xffffff }),
     fineEdge: new THREE.LineBasicMaterial({ visible: false }),
     edge: new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.62 }),
@@ -67,7 +68,7 @@ const hull = (color, px) => new THREE.ShaderMaterial({
       #include <colorspace_fragment>
     }`,
 });
-LOOKS.painted.hull = hull(INK, 1.1);
+LOOKS.painted.hull = hull(theme.ash, 1.1); // light rim, so dark parts stand out on black
 LOOKS.drawing.hull = hull(0x000000, 1.3);
 
 export const setHullView = (w, h) => {

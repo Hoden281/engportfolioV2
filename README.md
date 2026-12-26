@@ -53,4 +53,5 @@ GitHub Pages, Netlify, or any other static host.
 
 - Visitors whose computer is set to reduce motion get simple mode first. The switch
   still works, and the site remembers their choice.
-- Orange is only used for things that move or can be pressed.
+- Colours are in `src/styles/theme.css`. `--motion` is the accent for things that move;
+  changing it there recolours the gears and the models too.

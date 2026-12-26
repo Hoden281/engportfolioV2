@@ -1,152 +1,131 @@
-// The background: a field of small gears that never touch each other. The
-// cursor acts like a rack dragged across them, so a gear on its left turns the
-// opposite way to a gear on its right, and small gears turn faster than big ones.
+// The background: a sheet of identical small gears that never touch. The cursor
+// acts like a rack dragged across them, so a gear on its left turns the opposite
+// way to a gear on its right.
+//
+// There are thousands, so each one is stamped from a sheet of pre-drawn gears,
+// and only the gears that are turning get redrawn.
 import { gearPath } from './gear-shape.js';
+import { theme, rgb } from './theme.js';
 
-const PITCH = 64;          // distance between gear centres
-const CLEAR = 30;          // room kept between text and gear centres
-const REACH = 190;         // how far the cursor's pull extends
+const PITCH = 22;          // distance between gear centres
+const TEETH = 10;
+const MODULE = 1.5;        // tooth size; tip radius is MODULE * (TEETH / 2 + 1)
+const REACH = 125;         // how far the cursor's pull extends
 const FRICTION = 1.5;      // per second
-const TOP_SPEED = 15;      // rad/s
-const MODULE = 2.1;
-const SIZES = [
-  { teeth: 12, holes: 0, bore: 0.34 },
-  { teeth: 16, holes: 0, bore: 0.4 },
-  { teeth: 21, holes: 6, bore: 0.2 },
-].map((s) => ({ ...s, r: (s.teeth * MODULE) / 2, path: new Path2D(gearPath(s.teeth, MODULE, s)) }));
+const TOP_SPEED = 12;      // rad/s
+const PULL = 0.22;
 
-// Resting tint to alert orange, in steps. One ramp per background colour.
-const ramp = (r, g, b, a) => Array.from({ length: 17 }, (_, i) => {
-  const t = i / 16;
-  const mix = (from, to) => Math.round(from + (to - from) * t);
-  return `rgba(${mix(r, 255)},${mix(g, 90)},${mix(b, 31)},${(a + (1 - a) * t).toFixed(3)})`;
-});
-const ON_PAINT = ramp(16, 60, 44, 0.2);
-const ON_SLAB = ramp(200, 226, 208, 0.1);
+const R = (MODULE * TEETH) / 2;
+const HALF = R + MODULE + 0.5; // half the size of one stamp
+const STEP = (Math.PI * 2) / TEETH;
+const PHASES = 14;         // a gear looks the same after turning one tooth
+const HEATS = 17;          // resting grey to the motion colour
+
+function stampSheet(dpr) {
+  const size = Math.ceil(HALF * 2 * dpr);
+  const sheet = document.createElement('canvas');
+  sheet.width = size * PHASES;
+  sheet.height = size * HEATS;
+  const ctx = sheet.getContext('2d');
+  const path = new Path2D(gearPath(TEETH, MODULE, { bore: 0.36 }));
+  const cold = rgb(theme.soot).map((c) => c * 0.85); // a shade under the palette grey, so text stays readable
+  const hot = rgb(theme.motion);
+  for (let heat = 0; heat < HEATS; heat++) {
+    const t = heat / (HEATS - 1);
+    ctx.fillStyle = `rgb(${cold.map((c, i) => Math.round(c + (hot[i] - c) * t)).join(',')})`;
+    for (let phase = 0; phase < PHASES; phase++) {
+      ctx.setTransform(dpr, 0, 0, dpr, size * (phase + 0.5), size * (heat + 0.5));
+      ctx.rotate((phase / PHASES) * STEP);
+      ctx.fill(path, 'evenodd');
+    }
+  }
+  return { sheet, size };
+}
 
 export function startGears(canvas) {
   const ctx = canvas.getContext('2d');
-  const slab = document.querySelector('.slab');
-  let gears = [];
-  let boxes = [];
-  let live = [];
-  let slabTop = Infinity;
+  let count = 0;
+  let xs;
+  let ys;
+  let angles;
+  let speeds;
+  let stamp;
+  let dpr = 1;
   let w = 0;
   let h = 0;
-  let frame = 0;
   let last = 0;
   let running = false;
 
-  function layout() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const nw = document.documentElement.clientWidth;
-    const nh = innerHeight;
-    if (nw !== w || nh !== h || !gears.length) {
-      w = nw; h = nh;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const rowStep = PITCH * 0.866;
-      const cols = Math.ceil(w / PITCH) + 1;
-      const rows = Math.ceil(h / rowStep) + 1;
-      const old = gears;
-      gears = [];
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const i = gears.length;
-          gears.push({
-            x: col * PITCH + (row % 2 ? PITCH / 2 : 0),
-            y: row * rowStep + 12,
-            size: SIZES[(col + (row % 2) + row * 2) % 3],
-            angle: old[i]?.angle ?? Math.random() * Math.PI,
-            speed: 0,
-            scale: 1,
-          });
-        }
-      }
-    }
-    // Text boxes in page coordinates. Gears under them shrink out of the way.
-    boxes = [];
-    live = [];
-    for (const el of document.querySelectorAll('[data-clear]')) {
-      if (el.dataset.clear === 'live') { live.push(el); continue; }
-      const b = el.getBoundingClientRect();
-      if (b.width) boxes.push([b.left, b.top + scrollY, b.right, b.bottom + scrollY]);
-    }
-    slabTop = slab ? slab.getBoundingClientRect().top + scrollY : Infinity;
-    wake();
+  function draw(i) {
+    const { sheet, size } = stamp;
+    const turn = angles[i] / STEP;
+    const phase = Math.floor((turn - Math.floor(turn)) * PHASES) % PHASES;
+    const heat = Math.min(HEATS - 1, Math.round(Math.abs(speeds[i]) * 2.6));
+    const x = Math.round(xs[i] * dpr - size / 2);
+    const y = Math.round(ys[i] * dpr - size / 2);
+    ctx.clearRect(x, y, size, size);
+    ctx.drawImage(sheet, phase * size, heat * size, size, size, x, y, size, size);
   }
 
-  function wake() {
-    if (running || document.documentElement.dataset.mode === 'simple') return;
-    running = true;
-    last = performance.now();
-    frame = requestAnimationFrame(tick);
+  function layout() {
+    if (document.documentElement.dataset.mode === 'simple') return;
+    const nw = canvas.clientWidth;
+    const nh = canvas.clientHeight;
+    const nd = Math.min(devicePixelRatio || 1, 2);
+    if (nw === w && nh === h && nd === dpr && count) return;
+    if (!stamp || nd !== dpr) stamp = stampSheet(nd);
+    w = nw; h = nh; dpr = nd;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const rowStep = PITCH * 0.866;
+    const cols = Math.ceil(w / PITCH) + 1;
+    const rows = Math.ceil(h / rowStep) + 1;
+    count = cols * rows;
+    xs = new Float32Array(count);
+    ys = new Float32Array(count);
+    angles = new Float32Array(count);
+    speeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / cols);
+      xs[i] = (i % cols) * PITCH + (row % 2 ? PITCH / 2 : 0);
+      ys[i] = row * rowStep;
+      draw(i);
+    }
   }
 
   // Drag the field at (x, y) with velocity (vx, vy) in px/s.
   function drag(x, y, vx, vy, reach = REACH) {
-    for (const g of gears) {
-      const dx = g.x - x;
-      const dy = g.y - y;
+    for (let i = 0; i < count; i++) {
+      const dy = ys[i] - y;
+      if (dy > reach || dy < -reach) continue;
+      const dx = xs[i] - x;
       const d = Math.hypot(dx, dy);
       if (d > reach || d < 1) continue;
-      const r = g.size.r;
-      // Contact point on the side of the gear that faces the cursor.
-      const qx = (-dx / d) * r;
-      const qy = (-dy / d) * r;
-      const wanted = ((qx * vy - qy * vx) / (r * r)) * (1 - d / reach) * 0.55;
-      const clamped = Math.max(-TOP_SPEED, Math.min(TOP_SPEED, wanted));
-      if (Math.abs(clamped) > Math.abs(g.speed) || clamped * g.speed < 0) {
-        g.speed += (clamped - g.speed) * 0.45;
-      }
+      // Surface speed at the side of the gear that faces the cursor.
+      const wanted = ((dy * vx - dx * vy) / (d * R)) * (1 - d / reach) * PULL;
+      const goal = Math.max(-TOP_SPEED, Math.min(TOP_SPEED, wanted));
+      if (Math.abs(goal) > Math.abs(speeds[i]) || goal * speeds[i] < 0) speeds[i] += (goal - speeds[i]) * 0.45;
     }
-    wake();
+    if (!running) {
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
   }
 
   function tick(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
     last = now;
-    const top = scrollY;
-    const near = boxes
-      .filter((b) => b[3] - top > -40 && b[1] - top < h + 40)
-      .map((b) => [b[0], b[1] - top, b[2], b[3] - top]);
-    for (const el of live) {
-      if (!el.closest('.is-active, .no-3d')) continue;
-      const b = el.getBoundingClientRect();
-      if (b.bottom > 0 && b.top < h) near.push([b.left, b.top, b.right, b.bottom]);
-    }
-
-    let busy = false;
     const slow = Math.exp(-FRICTION * dt);
-    const ease = 1 - Math.exp(-11 * dt);
-    ctx.clearRect(0, 0, w, h);
-    for (const g of gears) {
-      let covered = false;
-      for (const b of near) {
-        const px = Math.max(b[0], Math.min(g.x, b[2])) - g.x;
-        const py = Math.max(b[1], Math.min(g.y, b[3])) - g.y;
-        if (px * px + py * py < CLEAR * CLEAR) { covered = true; break; }
-      }
-      const goal = covered ? 0 : 1;
-      g.scale += (goal - g.scale) * ease;
-      if (Math.abs(goal - g.scale) < 0.004) g.scale = goal; else busy = true;
-      g.angle += g.speed * dt;
-      g.speed *= slow;
-      if (Math.abs(g.speed) < 0.02) g.speed = 0; else busy = true;
-      if (g.scale < 0.02) continue;
-
-      const heat = Math.min(16, Math.round(Math.abs(g.speed) * 3.4));
-      const c = Math.cos(g.angle) * g.scale;
-      const s = Math.sin(g.angle) * g.scale;
-      ctx.save();
-      ctx.transform(c, s, -s, c, g.x, g.y);
-      ctx.fillStyle = (g.y + top > slabTop ? ON_SLAB : ON_PAINT)[heat];
-      ctx.fill(g.size.path, 'evenodd');
-      ctx.restore();
+    let busy = false;
+    for (let i = 0; i < count; i++) {
+      if (speeds[i] === 0) continue;
+      angles[i] += speeds[i] * dt;
+      speeds[i] *= slow;
+      if (Math.abs(speeds[i]) < 0.04) speeds[i] = 0; else busy = true;
+      draw(i);
     }
-    if (busy || live.some((el) => el.closest('.is-active'))) frame = requestAnimationFrame(tick);
-    else running = false;
+    if (busy) requestAnimationFrame(tick); else running = false;
   }
 
   let px = null;
@@ -161,11 +140,8 @@ export function startGears(canvas) {
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); }, { passive: true });
   addEventListener('touchmove', (e) => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
   addEventListener('touchend', () => { px = null; }, { passive: true });
-  addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', layout);
-  addEventListener('modechange', () => { cancelAnimationFrame(frame); running = false; layout(); });
-  new ResizeObserver(layout).observe(document.body);
-  document.fonts?.ready.then(layout);
+  addEventListener('modechange', layout);
   layout();
 
   // One sweep across the field on load, so people can see that it moves.
@@ -174,14 +150,9 @@ export function startGears(canvas) {
     const sweep = (now) => {
       const t = (now - t0) / 1300;
       if (t > 1) return;
-      if (t > 0) {
-        for (let k = 0; k < 7; k++) {
-          drag(-120 + (w + 240) * t + (k - 3) * 26, h * (0.06 + k * 0.147), 900, k % 2 ? 420 : -420, 150);
-        }
-      }
+      if (t > 0) for (let k = 0; k < 7; k++) drag(-120 + (w + 240) * t + (k - 3) * 26, h * (0.06 + k * 0.147), 900, k % 2 ? 420 : -420, 110);
       requestAnimationFrame(sweep);
     };
     requestAnimationFrame(sweep);
   }
-  return { wake, layout };
 }

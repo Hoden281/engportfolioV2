@@ -1,6 +1,6 @@
 // Turns content.js into HTML at build time (see vite.config.js), so the text is
 // in the page before any script runs.
-import { profile, education, jobs, activities, skills, projects } from './content.js';
+import { profile, education, jobs, activities, experienceIntro, skills, projects } from './content.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const list = (points, attrs = '') => `<ul${attrs}>${points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
@@ -31,47 +31,41 @@ const footer = () => `
     <p class="foot-links">${contact()}</p>
   </footer>`;
 
-const entry = (e) => `
-  <article class="entry">
-    <header data-clear>
-      <h3>${esc(e.org)}</h3>
-      <p>${esc(e.role)}</p>
-      <p class="when">${esc(e.when)}</p>
-    </header>
-    ${list(e.points, ' data-clear')}
+// One line of the experience table: when, what and where, details.
+const xpRow = ({ when, title, where, points }) => `
+  <article class="xp-row">
+    <p class="xp-when">${esc(when)}</p>
+    <div class="xp-what"><h3>${esc(title)}</h3><p>${esc(where)}</p></div>
+    ${points ? list(points) : ''}
   </article>`;
 
 /* ---------- home ---------- */
 
 const bay = (p) => `
   <li class="bay" data-project="${p.id}">
-    <div class="bay-note" data-clear="live">
-      <p>${esc(p.summary)}</p>
-      <a class="button" href="./projects/${p.id}.html" aria-label="View more details about ${esc(p.name)}">View more details</a>
-      <p class="standin" data-standin="${p.id}">Stand-in model until the CAD is ready.</p>
-    </div>
     <h3>${esc(p.name)}</h3>
+    <p>${esc(p.summary)}</p>
+    <a class="button" href="./projects/${p.id}.html" aria-label="View more details about ${esc(p.name)}">View more details</a>
+    <p class="standin" data-standin="${p.id}">Stand-in model until the CAD is ready.</p>
   </li>`;
 
 const fullHome = () => `
   <main class="full">
     <section class="hero" id="top">
-      <h1 data-clear>Hi, I&nbsp;am ${esc(profile.first)}.</h1>
-      <p data-clear>${esc(profile.title)}</p>
+      <h1>Hi, I&nbsp;am ${esc(profile.first)}.</h1>
+      <p>${esc(profile.title)}</p>
     </section>
 
     <section class="say">
-      <p>${profile.statement.map((s) => `<span data-clear>${esc(s)}</span>`).join(' ')}</p>
+      <p>${profile.statement.map((s) => `<span>${esc(s)}</span>`).join(' ')}</p>
     </section>
 
     <section class="stage" id="projects" aria-labelledby="projects-title">
       <div class="stage-head">
-        <h2 id="projects-title" data-clear>Projects</h2>
-        <p data-clear>
+        <h2 id="projects-title">Projects</h2>
+        <p>
           <span class="for-mouse">Hover over one to run it.</span>
           <span class="for-tap">Tap one to run it.</span>
-          <span class="for-touch">Swipe through them.</span>
-          Orange parts are the ones that move.
         </p>
       </div>
       <canvas class="stage-canvas" aria-hidden="true"></canvas>
@@ -79,20 +73,11 @@ const fullHome = () => `
     </section>
 
     <div class="slab">
-      <section class="block" id="experience">
-        <h2 data-clear>Experience</h2>
-        ${[...jobs, ...activities].map(entry).join('')}
-      </section>
-      <section class="block" id="skills">
-        <h2 data-clear>Education and skills</h2>
-        <article class="entry">
-          <header data-clear>
-            <h3>Iowa State University</h3>
-            <p>${esc(education.degree)}</p>
-            <p class="when">${esc(education.when)}</p>
-          </header>
-          <dl data-clear>${skills.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        </article>
+      <section class="xp" id="experience">
+        <div class="xp-head"><h2>Experience</h2><p>${esc(experienceIntro)}</p></div>
+        ${[...jobs, ...activities].map((e) => xpRow({ when: e.when, title: e.role, where: e.org, points: e.points })).join('')}
+        ${xpRow({ when: education.when, title: education.degree, where: `Iowa State University, ${education.place}` })}
+        <dl class="chips">${skills.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd><ul>${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></dd></div>`).join('')}</dl>
       </section>
       ${footer()}
     </div>
@@ -131,7 +116,7 @@ const simpleHome = () => `
 
     <section>
       <h2>Skills</h2>
-      <ul>${skills.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v)}</li>`).join('')}</ul>
+      <ul>${skills.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(v.join(', '))}</li>`).join('')}</ul>
     </section>
   </main>`;
 
@@ -151,12 +136,12 @@ export const projectPage = (id) => {
   const sections = p.sections.length
     ? p.sections.map((s) => `
         <article class="entry">
-          <header data-clear><h2>${esc(s.title)}</h2></header>
-          ${s.points ? list(s.points, ' data-clear') : `<p data-clear>${esc(s.text)}</p>`}
+          <header><h2>${esc(s.title)}</h2></header>
+          ${s.points ? list(s.points) : `<p>${esc(s.text)}</p>`}
         </article>`).join('')
     : `<article class="entry">
-          <header data-clear><h2>Write-up</h2></header>
-          <p data-clear>The full write-up for this one is on its way.</p>
+          <header><h2>Write-up</h2></header>
+          <p>The full write-up for this one is on its way.</p>
         </article>`;
   return `
   <canvas class="gears" aria-hidden="true"></canvas>
@@ -164,14 +149,14 @@ export const projectPage = (id) => {
   <main class="project" data-project="${p.id}">
     <section class="bench">
       <div class="bench-text">
-        <h1 data-clear>${esc(p.name)}</h1>
-        ${p.when ? `<p class="when" data-clear>${esc(p.when)}</p>` : ''}
-        <p class="bench-intro" data-clear>${esc(p.intro)}</p>
+        <h1>${esc(p.name)}</h1>
+        ${p.when ? `<p class="when">${esc(p.when)}</p>` : ''}
+        <p class="bench-intro">${esc(p.intro)}</p>
       </div>
       <div class="viewer">
         <canvas class="viewer-canvas" tabindex="0" role="img" aria-label="3D model of ${esc(p.name)}. Drag or use the arrow keys to turn it."></canvas>
       </div>
-      <div class="controls" data-clear>
+      <div class="controls">
         <button class="button" type="button" data-run>${esc(p.action)}</button>
         <label class="explode">Pull it apart <input type="range" min="0" max="1" step="0.01" value="0" data-explode></label>
         <p class="controls-hint">Drag the model to turn it. <span data-standin="${p.id}">This is a stand-in until the CAD is ready.</span></p>
@@ -180,7 +165,7 @@ export const projectPage = (id) => {
     <div class="slab">
       <div class="block">
         ${sections}
-        <p class="next" data-clear><a href="./${next.id}.html">Next project: ${esc(next.name)}</a></p>
+        <p class="next"><a href="./${next.id}.html">Next project: ${esc(next.name)}</a></p>
       </div>
       ${footer()}
     </div>

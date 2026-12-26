@@ -11,7 +11,7 @@
   "dependencies": {
     "@fontsource-variable/anybody": "6.0.0",
     "@fontsource-variable/eb-garamond": "6.0.0",
-    "@fontsource/b612": "6.0.0",
+    "@fontsource-variable/geist": "6.0.0",
     "three": "0.188.0"
   },
   "devDependencies": {
