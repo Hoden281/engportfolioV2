@@ -11,6 +11,7 @@ const DISTANCE = 22;
 const TAU = Math.PI * 2;
 const NOTE = 300;   // note width, matches .bay in the CSS
 const GAP = 44;     // between a model and its note
+const KICK_ROOM = 50;
 const EDGE = 64;    // kept clear on the right for the scroll rack
 
 // Angle each model turns to when it runs, and its size. An arm that swings past
@@ -35,6 +36,7 @@ export async function mountStage(section) {
     const id = bay.dataset.project;
     const holder = new THREE.Group();
     const rig = rigs[id]();
+    if (rig.kick) rig.kick *= 0.5; // shorter than on the project page, to stay clear of the note
     holder.add(rig);
     scene.add(holder);
     const item = {
@@ -71,6 +73,8 @@ export async function mountStage(section) {
   let h = 1;
 
   const narrow = () => w < 800;
+  // Robots that get kicked back need room to roll before they reach the note.
+  const gap = () => GAP + (items[active]?.rig.kick ? KICK_ROOM : 0);
 
   const setActive = (i, at = null) => {
     if (i === active) return;
@@ -96,7 +100,7 @@ export async function mountStage(section) {
   function openSpot() {
     if (narrow()) return { x: w * 0.47, y: h * 0.34, r: Math.min(w * 0.43, h * 0.25) };
     const r = Math.min(w * 0.17, h * 0.31);
-    const note = NOTE + GAP;
+    const note = NOTE + gap();
     const min = r + 16 + (side < 0 ? note : 0);
     const max = w - EDGE - r - (side > 0 ? note : 0);
     return { x: clamp(anchor.x, min, Math.max(min, max)), y: clamp(anchor.y, r + 76, Math.max(r + 76, h - r - 24)), r };
@@ -104,7 +108,7 @@ export async function mountStage(section) {
 
   // The cursor can roam this box without closing the project.
   function openBox(spot) {
-    const note = NOTE + GAP;
+    const note = NOTE + gap();
     const box = {
       l: spot.x - spot.r - (side < 0 ? note : 0),
       r: spot.x + spot.r + (side > 0 ? note : 0),
@@ -213,7 +217,7 @@ export async function mountStage(section) {
 
     if (spot && !narrow()) {
       const { bay } = items[active];
-      const left = side > 0 ? spot.x + spot.r + GAP : spot.x - spot.r - GAP - NOTE;
+      const left = side > 0 ? spot.x + spot.r + gap() : spot.x - spot.r - gap() - NOTE;
       bay.style.transform = `translate(${Math.round(left)}px, ${Math.round(spot.y - bay.offsetHeight / 2)}px)`;
     }
   }
