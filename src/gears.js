@@ -1,6 +1,6 @@
-// The background: a sheet of identical small gears that never touch. The cursor
-// acts like a rack dragged across them, so a gear on its left turns the opposite
-// way to a gear on its right.
+// The background: a sheet of identical small gears that never touch. Every gear
+// in a small circle around the cursor turns as it moves, those on its left one
+// way and those on its right the other.
 //
 // There are thousands, so each one is stamped from a sheet of pre-drawn gears,
 // and only the gears that are turning get redrawn.
@@ -10,8 +10,8 @@ import { theme, rgb } from './theme.js';
 const PITCH = 22;          // distance between gear centres
 const TEETH = 10;
 const MODULE = 1.5;        // tooth size; tip radius is MODULE * (TEETH / 2 + 1)
-const REACH = 125;         // how far the cursor's pull extends
-const FRICTION = 1.5;      // per second
+const REACH = 62;          // radius of the circle that turns, in px
+const FRICTION = 6.5;      // per second
 const TOP_SPEED = 12;      // rad/s
 const PULL = 0.22;
 
@@ -95,16 +95,18 @@ export function startGears(canvas) {
 
   // Drag the field at (x, y) with velocity (vx, vy) in px/s.
   function drag(x, y, vx, vy, reach = REACH) {
+    const push = (Math.hypot(vx, vy) / R) * PULL;
     for (let i = 0; i < count; i++) {
       const dy = ys[i] - y;
       if (dy > reach || dy < -reach) continue;
       const dx = xs[i] - x;
-      const d = Math.hypot(dx, dy);
-      if (d > reach || d < 1) continue;
-      // Surface speed at the side of the gear that faces the cursor.
-      const wanted = ((dy * vx - dx * vy) / (d * R)) * (1 - d / reach) * PULL;
-      const goal = Math.max(-TOP_SPEED, Math.min(TOP_SPEED, wanted));
-      if (Math.abs(goal) > Math.abs(speeds[i]) || goal * speeds[i] < 0) speeds[i] += (goal - speeds[i]) * 0.45;
+      const near = 1 - (dx * dx + dy * dy) / (reach * reach);
+      if (near <= 0) continue;
+      const goal = Math.min(TOP_SPEED, push * near);
+      if (goal <= Math.abs(speeds[i])) continue;
+      // A gear already turning keeps its direction, so none stall in the path.
+      const way = Math.sign(speeds[i]) || (dy * vx - dx * vy < 0 ? -1 : 1);
+      speeds[i] += (goal * way - speeds[i]) * 0.45;
     }
     if (!running) {
       running = true;
@@ -134,7 +136,11 @@ export function startGears(canvas) {
   const move = (x, y) => {
     const now = performance.now();
     const dt = Math.max(now - pt, 8) / 1000;
-    if (px !== null && dt < 0.12) drag(x, y, (x - px) / dt, (y - py) / dt);
+    if (px !== null && dt < 0.12) {
+      // Fill in between events, so a fast flick leaves no gaps.
+      const steps = Math.min(12, Math.ceil(Math.hypot(x - px, y - py) / (REACH / 2)));
+      for (let k = 1; k <= steps; k++) drag(px + ((x - px) * k) / steps, py + ((y - py) * k) / steps, (x - px) / dt, (y - py) / dt);
+    }
     px = x; py = y; pt = now;
   };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') move(e.clientX, e.clientY); }, { passive: true });
@@ -143,6 +149,7 @@ export function startGears(canvas) {
   addEventListener('resize', layout);
   addEventListener('modechange', layout);
   layout();
+  canvas.gears = { near: (x, y, d) => [...xs.keys()].filter((i) => Math.hypot(xs[i] - x, ys[i] - y) < d).map((i) => speeds[i]) }; // for tests
 
   // One sweep across the field on load, so people can see that it moves.
   if (scrollY < 40 && document.documentElement.dataset.mode === 'full') {
