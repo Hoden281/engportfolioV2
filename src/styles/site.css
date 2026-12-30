@@ -1,5 +1,6 @@
 @import './fonts.css';
 @import './theme.css';
+@import '../max-intro/intro.css';
 @import './full.css';
 @import './simple.css';
 
@@ -15,5 +16,5 @@ canvas { display: block; }
 /* Both versions of the home page are in the HTML. The mode picks one. */
 [data-mode='full'] main.simple,
 [data-mode='simple'] main.full,
-[data-mode='simple'] .gears,
+[data-mode='simple'] .spiral,
 [data-mode='simple'] .rack { display: none; }

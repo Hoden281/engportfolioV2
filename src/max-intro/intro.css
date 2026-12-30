@@ -1,0 +1,20 @@
+/* Sizes for the intro. Adjust freely; the spiral fits whatever box it is given. */
+.max-greeting {
+  margin: 0;
+  padding: .12em 0 .25em;
+  text-align: center;
+  font-size: min(7.2vw, 12vh);
+  line-height: 1.15;
+  user-select: none;
+}
+.max-spiral {
+  /* The box needs a real height: this gives it the golden rectangle, never taller than the window. */
+  width: min(100%, 75vh * 34 / 21);
+  aspect-ratio: 34 / 21;
+  margin-inline: auto;
+}
+@media (max-aspect-ratio: 3/4) { /* phones: greeting on two lines, spiral upright */
+  .max-greeting { font-size: min(13vw, 10vh); }
+  .max-greeting .word:first-child { display: block !important; }
+  .max-spiral { width: min(100%, 75vh * 21 / 34); aspect-ratio: 21 / 34; }
+}

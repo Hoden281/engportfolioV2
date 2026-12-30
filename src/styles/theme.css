@@ -1,10 +1,21 @@
-/* The palette. The 3D models and the gears read these too, so changing
-   --motion here changes it everywhere. */
+/* The palette: white paper, dark denim ink, and nine faded print colours. The
+   intro, the spiral, and the 3D models read these too, so changing one here
+   changes it everywhere. */
 :root {
-  --raven: #000000;
-  --soot: #2e2e2e;
-  --slate: #4b4b4b;
-  --ash: #7d7d7d;
-  --silver: #bfbfbf;
-  --motion: #7b3fe4; /* royal violet: things that move */
+  --paper: #ffffff;
+  --mist: #f3f1f4;  /* hover fills, the turntable */
+  --line: #d3d1da;  /* rules and outlines */
+  --ash: #5d5f70;   /* secondary text */
+  --slate: #4a4d61;
+  --ink: #20223a;
+
+  --red: #d53332;
+  --orange: #e05b37;
+  --apricot: #e6a56e;
+  --yellow: #edcd50;
+  --sage: #9db981;
+  --green: #498a4a;
+  --sky: #82a9d2;
+  --cobalt: #4757b1;
+  --pink: #e4bdd6;
 }

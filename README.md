@@ -53,5 +53,10 @@ GitHub Pages, Netlify, or any other static host.
 
 - Visitors whose computer is set to reduce motion get simple mode first. The switch
   still works, and the site remembers their choice.
-- Colours are in `src/styles/theme.css`. `--motion` is the accent for things that move;
-  changing it there recolours the gears and the models too.
+- Colours are in `src/styles/theme.css`. The intro, the spiral, and the models read them
+  too. Each project's own colour is its `color` in `src/content.js`.
+- The first screen is the intro in `src/max-intro/`. `src/intro.js` picks its colours.
+- `src/spiral.js` carries the intro's golden spiral on down the page. `stops` in
+  `src/home.js` sets where its centre sits and how strong it is in each section.
+- The greeting's changing letters load from Google Fonts. Without them it shows in a
+  system font.

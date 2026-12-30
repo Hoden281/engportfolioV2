@@ -1,12 +1,27 @@
 import './styles/site.css';
 import { setupMode, setupHeader, setupAnchors, mode } from './mode.js';
-import { startGears } from './gears.js';
+import { startSpiral } from './spiral.js';
+import { startIntro } from './intro.js';
 import { startRack } from './rack.js';
 
 setupMode();
 setupHeader();
 setupAnchors();
-startGears(document.querySelector('.gears'));
+
+const $ = (selector) => document.querySelector(selector);
+const top = (selector) => () => $(selector).getBoundingClientRect().top + scrollY;
+const spiral = startSpiral($('.spiral'), {
+  slot: $('.max-spiral'),
+  stage: $('.intro-stage'),
+  stops: (tall) => [
+    { at: () => 0, ink: 1 }, // the eye stays where the intro put it
+    tall ? { at: top('.say'), x: 0.56, y: 0.74, ink: 0.95 } : { at: top('.say'), x: 0.76, y: 0.55, ink: 0.95 },
+    tall ? { at: top('.stage'), x: 0.47, y: 0.57, ink: 0.6, hole: 110 } : { at: top('.stage'), x: 0.5, y: 0.54, ink: 0.7, hole: 250 },
+    { at: top('.xp'), x: 0.82, y: 0.5, ink: 0.42 },
+    { at: () => Infinity, x: 0.8, y: 0.62, ink: 0.5 },
+  ],
+});
+startIntro($('.hero'), spiral.extend);
 startRack();
 
 // three.js is only fetched once the projects are about to scroll into view.

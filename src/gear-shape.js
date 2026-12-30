@@ -1,4 +1,4 @@
-// One gear profile, shared by the background, the scroll pinion, and the icon.
+// One gear profile, shared by the scroll pinion and the icon.
 // Real spur-gear proportions: addendum = 1 module, dedendum = 1.25 modules.
 export function gearPoints(teeth, module) {
   const pitch = (teeth * module) / 2;

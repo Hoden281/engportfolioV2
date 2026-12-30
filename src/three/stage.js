@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { makeScene } from './scene.js';
 import { rigs } from './rigs/index.js';
 import { applyCad, clearStandinNote } from './cad.js';
-import { clamp, lerp } from './kit.js';
+import { clamp, lerp, setAccent } from './kit.js';
+import { theme } from '../theme.js';
 import { Slide } from './hold.js';
 
 const FOV = 20;
@@ -52,6 +53,7 @@ export async function mountStage(section) {
     const holder = new THREE.Group();
     const rig = rigs[id]();
     if (rig.kick) rig.kick *= 0.5; // shorter than on the project page, to stay clear of the note
+    setAccent(rig, theme[bay.dataset.color]);
     holder.add(rig);
     scene.add(holder);
     const item = {
@@ -68,7 +70,7 @@ export async function mountStage(section) {
     };
     item.measure();
     applyCad(rig, id).then((done) => {
-      if (done) clearStandinNote(id);
+      if (done) { clearStandinNote(id); setAccent(rig); }
       item.measure();
     }).catch((e) => console.error(`models/${id}:`, e));
     return item;
