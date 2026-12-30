@@ -5,9 +5,13 @@ export const profile = {
   first: 'Max',
   name: 'Max Hoden',
   title: 'Mechanical Engineering Student at Iowa State University',
+  // The first screen. Words in [brackets] are printed in colour.
+  headline: '[Mechanical Engineering] Student at [Iowa State University]',
+  greeting: "Hello, I'm Max",
+  // The second screen, with brackets as above.
   statement: [
-    'I love designing and building things.',
-    'Especially things that I think are dope.',
+    "[Engineering] to me is a lot like solving a [Rubik's Cube].",
+    'Using [intuition], [structured thinking], and [small efficiency improvements], all to solve a very [rewarding puzzle].',
   ],
   linkedin: 'https://www.linkedin.com/in/max-hoden-397435356',
   // Anything typed here shows up in the footer and in simple mode.
