@@ -69,6 +69,8 @@
   .hero > :is(h1, p) { pointer-events: auto; }
   .hero h1 { min-height: 1.52em; font-size: min(6.6vw, 11.5vh); letter-spacing: -0.02em; }
   .hero p { padding-bottom: 1.1em; text-align: center; font-size: clamp(1rem, 1.35vw, 1.35rem); line-height: 1.35; text-wrap: balance; }
+  .hero:not(.is-on) p { opacity: 0; } /* waits for the greeting, see intro.js */
+  .hero .pop { display: inline-block; }
   .max-spiral { width: min(100%, 70vh * 34 / 21); }
   .intro-stage { position: fixed; transform-origin: 72.36% 72.36%; pointer-events: auto; } /* spiral.js puts it over .max-spiral and shrinks it around the eye */
 
