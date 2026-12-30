@@ -42,7 +42,7 @@ const xpRow = ({ when, title, where, points }) => `
 /* ---------- home ---------- */
 
 const bay = (p) => `
-  <li class="bay" data-project="${p.id}">
+  <li class="bay" data-project="${p.id}" data-color="${p.color}" style="--accent: var(--${p.color})">
     <h3>${esc(p.name)}</h3>
     <p>${esc(p.summary)}</p>
     <a class="button" href="./projects/${p.id}.html" aria-label="View more details about ${esc(p.name)}">View more details</a>
@@ -52,8 +52,9 @@ const bay = (p) => `
 const fullHome = () => `
   <main class="full">
     <section class="hero" id="top">
-      <h1>Hi, I&nbsp;am ${esc(profile.first)}.</h1>
+      <h1 class="max-greeting"></h1>
       <p>${esc(profile.title)}</p>
+      <div class="max-spiral"><div class="intro-stage"></div></div>
     </section>
 
     <section class="say">
@@ -121,7 +122,7 @@ const simpleHome = () => `
   </main>`;
 
 export const homePage = () => `
-  <canvas class="gears" aria-hidden="true"></canvas>
+  <canvas class="spiral" aria-hidden="true"></canvas>
   ${header('#top', [['#projects', 'Projects'], ['#experience', 'Experience']])}
   ${fullHome()}
   ${simpleHome()}`;
@@ -144,9 +145,9 @@ export const projectPage = (id) => {
           <p>The full write-up for this one is on its way.</p>
         </article>`;
   return `
-  <canvas class="gears" aria-hidden="true"></canvas>
+  <canvas class="spiral" aria-hidden="true"></canvas>
   ${header('../index.html', [['../index.html#projects', 'Projects'], ['../index.html#experience', 'Experience']])}
-  <main class="project" data-project="${p.id}">
+  <main class="project" data-project="${p.id}" data-color="${p.color}" style="--accent: var(--${p.color})">
     <section class="bench">
       <div class="bench-text">
         <h1>${esc(p.name)}</h1>

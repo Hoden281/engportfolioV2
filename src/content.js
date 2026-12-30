@@ -65,6 +65,7 @@ export const skills = [
 // `id` must match the folder in /models, the file in /projects, and the rig in
 // src/three/rigs/index.js.
 //
+//   color     the project's own colour, by its name in src/styles/theme.css
 //   summary   the short text beside the model on the home page
 //   action    the label on the button that plays the animation
 //   write-up  `sections` is a list of { title, points } or { title, text }.
@@ -72,6 +73,7 @@ export const skills = [
 export const projects = [
   {
     id: 'corn-cobbler',
+    color: 'green',
     name: 'Corn Cobbler',
     when: '',
     summary: 'A battle bot with a spinning weapon. Watch it spin up, land a hit, and take the kick.',
@@ -83,6 +85,7 @@ export const projects = [
   },
   {
     id: 'tennis-ball-machine',
+    color: 'cobalt',
     name: 'Automatic tennis ball machine',
     when: 'April 2026 to present',
     summary: 'Cast polyurethane flywheels throw the ball out of the slot. A Raspberry Pi vision system decides when to launch.',
@@ -107,6 +110,7 @@ export const projects = [
   },
   {
     id: 'so-101-arm',
+    color: 'orange',
     name: 'SO-101 robotic arm',
     when: '',
     summary: 'A desktop arm that picks up a tennis ball, carries it across, and sets it down.',
@@ -118,6 +122,7 @@ export const projects = [
   },
   {
     id: 'punch-can-crusher',
+    color: 'red',
     name: 'Punch can crusher',
     when: '',
     summary: 'Punch the pad and the can behind it gets flattened.',
@@ -129,6 +134,7 @@ export const projects = [
   },
   {
     id: 'one-pound-bot',
+    color: 'pink',
     name: '1 lb combat robot',
     when: '',
     summary: 'A complete combat robot, weapon included, that weighs one pound.',

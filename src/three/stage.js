@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { makeScene } from './scene.js';
 import { rigs } from './rigs/index.js';
 import { applyCad, clearStandinNote } from './cad.js';
-import { clamp, lerp } from './kit.js';
+import { clamp, lerp, setAccent } from './kit.js';
+import { theme } from '../theme.js';
 import { Slide } from './hold.js';
 
 const FOV = 20;
@@ -16,7 +17,7 @@ const GAP = 44;     // between a model and its note
 const KICK_ROOM = 50;
 const TURN = 0.009; // radians per pixel dragged
 const LEAN = 270;   // px from the cursor at which models start to lean
-const EDGE = 64;    // kept clear on the right for the scroll rack
+const EDGE = 24;    // kept clear on the right
 
 // Angle each model turns to when it runs, and its size. An arm that swings past
 // its resting outline gets a smaller size.
@@ -52,6 +53,7 @@ export async function mountStage(section) {
     const holder = new THREE.Group();
     const rig = rigs[id]();
     if (rig.kick) rig.kick *= 0.5; // shorter than on the project page, to stay clear of the note
+    setAccent(rig, theme[bay.dataset.color]);
     holder.add(rig);
     scene.add(holder);
     const item = {
@@ -68,7 +70,7 @@ export async function mountStage(section) {
     };
     item.measure();
     applyCad(rig, id).then((done) => {
-      if (done) clearStandinNote(id);
+      if (done) { clearStandinNote(id); setAccent(rig); }
       item.measure();
     }).catch((e) => console.error(`models/${id}:`, e));
     return item;
@@ -103,7 +105,7 @@ export async function mountStage(section) {
     if (i >= 0) {
       const it = items[i];
       anchor = { x: it.x, y: it.y };
-      side = it.x < (w - EDGE) / 2 ? 1 : -1;
+      side = it.x < w / 2 ? 1 : -1;
       // Machines that throw things face away from their note.
       it.turn = it.throws && side > 0 && !narrow() ? -Math.PI - it.near : it.near;
     }
@@ -117,7 +119,7 @@ export async function mountStage(section) {
 
   // Where the open model goes: grown in place, nudged so it and its note fit.
   function openSpot() {
-    if (narrow()) return { x: w * 0.47, y: h * 0.34, r: Math.min(w * 0.43, h * 0.25) };
+    if (narrow()) return { x: w * 0.5, y: h * 0.34, r: Math.min(w * 0.43, h * 0.25) };
     const r = Math.min(w * 0.17, h * 0.31);
     const note = NOTE + gap();
     const min = r + 16 + (side < 0 ? note : 0);
@@ -207,7 +209,7 @@ export async function mountStage(section) {
     calm += ((active >= 0 ? 1 : 0) - calm) * (1 - Math.exp(-5 * dt));
     clock += dt * (1 - calm);
     const unit = (2 * DISTANCE * Math.tan(THREE.MathUtils.degToRad(FOV / 2))) / h; // world units per px
-    const midX = (w - (narrow() ? 30 : 0)) / 2;
+    const midX = w / 2;
     const midY = h * (narrow() ? 0.59 : 0.53);
     const rx = narrow() ? w * 0.27 : w * 0.345;
     const ry = narrow() ? h * 0.28 : h * 0.31;
@@ -308,7 +310,7 @@ export async function mountStage(section) {
 
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    cursor = e.target.closest?.('.pendant, .pinion') ? null : { x: e.clientX, y: e.clientY };
+    cursor = e.target.closest?.('.pendant') ? null : { x: e.clientX, y: e.clientY };
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') cursor = { x: -1, y: -1 }; });
   // Drag the open model to turn it.

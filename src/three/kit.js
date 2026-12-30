@@ -1,10 +1,10 @@
 // Building blocks for the stand-in models: chamfered plates, shafts, bolts, and
-// the materials. Colour carries meaning: anything that does the work is in the motion colour.
+// the materials. Colour carries meaning: anything that does the work is in the project's own colour.
 import * as THREE from 'three';
-import { theme } from '../theme.js';
+import { theme, mix } from '../theme.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const INK = theme.raven;
+const INK = theme.ink;
 const solid = (color, roughness = 0.6, metalness = 0) => new THREE.MeshStandardMaterial({
   color, roughness, metalness, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
 });
@@ -15,17 +15,17 @@ const flat = (color) => new THREE.MeshBasicMaterial({
 // Two looks: painted (full site) and drawing (simple mode, black line on white).
 const LOOKS = {
   painted: {
-    cast: solid(theme.silver, 0.75),
-    steel: solid(theme.ash, 0.38, 0.45),
+    cast: solid(mix(theme.mist, theme.line, 0.45), 0.75),
+    steel: solid('#a3a5b3', 0.38, 0.45),
     dark: solid(theme.slate, 0.7),
-    rubber: solid(theme.soot, 0.9),
-    hot: solid(theme.motion, 0.5),
-    corn: solid(theme.silver, 0.5),
-    ball: solid(theme.motion, 0.95),
-    seam: solid(theme.silver, 0.9),
-    tin: solid(theme.silver, 0.3, 0.55),
-    label: solid(theme.slate, 0.4, 0.2),
-    spark: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    rubber: solid(theme.ink, 0.9),
+    hot: solid(theme.red, 0.6),
+    corn: solid(theme.yellow, 0.5),
+    ball: solid(mix(theme.yellow, theme.sage, 0.4), 0.95),
+    seam: solid(theme.paper, 0.9),
+    tin: solid(theme.line, 0.3, 0.55),
+    label: solid(theme.sky, 0.4, 0.2),
+    spark: new THREE.MeshBasicMaterial({ color: 0xffffff }), // each spark brings its own colour
     fineEdge: new THREE.LineBasicMaterial({ visible: false }),
     edge: new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.62 }),
   },
@@ -68,7 +68,7 @@ const hull = (color, px) => new THREE.ShaderMaterial({
       #include <colorspace_fragment>
     }`,
 });
-LOOKS.painted.hull = hull(theme.ash, 1.1); // light rim, so dark parts stand out on black
+LOOKS.painted.hull = hull(theme.ink, 0.9); // thin ink outline, so pale parts stand out on white
 LOOKS.drawing.hull = hull(0x000000, 1.3);
 
 export const setHullView = (w, h) => {
@@ -79,9 +79,17 @@ export const setHullView = (w, h) => {
 export const lookMaterial = (role) => LOOKS.painted[role];
 
 export function setLook(root, name) {
+  const accent = name === 'painted' && root.userData.accent;
   root.traverse((o) => {
-    if (o.userData.role) o.material = LOOKS[name][o.userData.role];
+    const { role } = o.userData;
+    if (role) o.material = accent && role === 'hot' ? accent : LOOKS[name][role];
   });
+}
+
+// Every project has its own colour for the parts that do the work.
+export function setAccent(root, color) {
+  if (color) root.userData.accent = solid(color, 0.6);
+  setLook(root, 'painted');
 }
 
 /* ---------- geometry ---------- */

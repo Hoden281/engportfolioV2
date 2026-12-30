@@ -1,5 +1,5 @@
 // Short streaks thrown from a hit. They fall, bounce once off the table, and cool
-// from white to the motion colour.
+// from yellow to red.
 import * as THREE from 'three';
 import { lookMaterial } from './kit.js';
 import { theme } from '../theme.js';
@@ -13,8 +13,8 @@ export class Sparks extends THREE.InstancedMesh {
     this.userData.role = 'spark';
     this.size = size;
     this.bits = Array.from({ length: COUNT }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), age: 9, life: 1 }));
-    this.hot = new THREE.Color(0xffffff);
-    this.cool = new THREE.Color(theme.motion);
+    this.hot = new THREE.Color(theme.yellow);
+    this.cool = new THREE.Color(theme.red);
     this.frustumCulled = false;
     this.step(0);
   }

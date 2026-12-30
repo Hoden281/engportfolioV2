@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { makeScene, tablePaint } from './scene.js';
 import { rigs } from './rigs/index.js';
 import { applyCad, clearStandinNote } from './cad.js';
-import { setLook, clamp } from './kit.js';
+import { setAccent, setLook, clamp } from './kit.js';
+import { theme, mix } from '../theme.js';
 import { Slide } from './hold.js';
 
 const FOV = 24;
@@ -54,6 +55,12 @@ export async function mountViewer(page) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 60);
   const spin = new THREE.Group();
   const rig = rigs[id]();
+  const accent = theme[page.dataset.color];
+  setAccent(rig, accent);
+  // The table is a faded disc of the project's colour.
+  tablePaint.top.color.set(mix(accent, theme.paper, 0.45));
+  tablePaint.skirt.color.set(mix(accent, theme.paper, 0.2));
+  tablePaint.slot.color.set(mix(accent, theme.ink, 0.35));
   spin.add(rig);
   scene.add(spin);
 
@@ -123,10 +130,10 @@ export async function mountViewer(page) {
       camera.setViewOffset(w, h, -slide.x, -slide.y, w, h);
       spin.rotation.y = view.yaw;
       const narrow = Math.min(1, camera.aspect);
-      const fit = (radius * ((bed.visible ? 1.27 : 0.98) + view.pull * 0.55)) / Math.sin(THREE.MathUtils.degToRad(FOV / 2)) / narrow;
+      const fit = (radius * ((bed.visible ? 1.36 : 0.98) + view.pull * 0.55)) / Math.sin(THREE.MathUtils.degToRad(FOV / 2)) / narrow;
       const eye = middle + view.pull * 0.25;
       camera.position.set(0, eye + Math.sin(view.tilt) * fit, Math.cos(view.tilt) * fit);
-      camera.lookAt(0, eye, 0);
+      camera.lookAt(0, eye - (bed.visible ? radius * 0.17 : 0), 0); // a little low, so the front of the table is in view
       renderer.render(scene, camera);
     }
     if ((moving || grab) && visible) requestAnimationFrame(tick); else running = false;

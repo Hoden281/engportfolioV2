@@ -32,8 +32,8 @@ export function makeScene(canvas, spread = 4) {
 }
 
 export const tablePaint = {
-  top: new THREE.MeshStandardMaterial({ color: theme.slate, roughness: 0.7 }),
-  slot: new THREE.MeshStandardMaterial({ color: theme.raven, roughness: 0.9 }),
-  skirt: new THREE.MeshStandardMaterial({ color: theme.soot, roughness: 0.75 }),
-  line: new THREE.LineBasicMaterial({ color: theme.silver, transparent: true, opacity: 0.55 }),
+  top: new THREE.MeshStandardMaterial({ color: theme.mist, roughness: 0.8 }),
+  slot: new THREE.MeshStandardMaterial({ color: theme.ash, roughness: 0.9 }),
+  skirt: new THREE.MeshStandardMaterial({ color: theme.line, roughness: 0.75 }),
+  line: new THREE.LineBasicMaterial({ color: theme.ink, transparent: true, opacity: 0.4 }),
 };
