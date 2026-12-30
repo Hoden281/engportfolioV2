@@ -1,7 +1,6 @@
 import './styles/site.css';
 import { setupMode, setupHeader } from './mode.js';
 import { startSpiral } from './spiral.js';
-import { startRack } from './rack.js';
 
 setupMode();
 setupHeader();
@@ -12,7 +11,6 @@ startSpiral(document.querySelector('.spiral'), {
     { at: () => Infinity, x: 0.8, y: 0.6, ink: 0.3 },
   ],
 });
-startRack();
 
 import('./three/viewer.js')
   .then(({ mountViewer }) => mountViewer(document.querySelector('.project')))

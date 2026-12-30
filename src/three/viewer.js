@@ -133,7 +133,7 @@ export async function mountViewer(page) {
       const fit = (radius * ((bed.visible ? 1.36 : 0.98) + view.pull * 0.55)) / Math.sin(THREE.MathUtils.degToRad(FOV / 2)) / narrow;
       const eye = middle + view.pull * 0.25;
       camera.position.set(0, eye + Math.sin(view.tilt) * fit, Math.cos(view.tilt) * fit);
-      camera.lookAt(0, eye, 0);
+      camera.lookAt(0, eye - (bed.visible ? radius * 0.17 : 0), 0); // a little low, so the front of the table is in view
       renderer.render(scene, camera);
     }
     if ((moving || grab) && visible) requestAnimationFrame(tick); else running = false;
