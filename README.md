@@ -20,7 +20,8 @@ Then open the address it prints. Changes show up as you save.
 ## Change the words
 
 Everything written on the site is in `src/content.js`: your intro, jobs, skills, and
-project text. Both versions of the site read from it. Another internship is another
+project text. Both versions of the site read from it.
+Words in [brackets] in the first two screens are printed in colour. Another internship is another
 entry in `jobs`.
 
 Corn Cobbler, the SO-101 arm, the can crusher, and the 1 lb robot have no write-up
