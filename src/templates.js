@@ -5,6 +5,14 @@ import { profile, education, jobs, activities, experienceIntro, skills, projects
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const list = (points, attrs = '') => `<ul${attrs}>${points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`;
 
+// Coloured words, for the full site only (see .hue in full.css).
+const HUES = ['red', 'cobalt', 'orange', 'green', 'pink', 'sky', 'apricot', 'sage', 'yellow'];
+const hue = (text, i) => `<span class="hue hue-${HUES[i % HUES.length]}">${esc(text)}</span>`;
+// Every word in the next colour, starting from the named one.
+const wordsInColour = (text, first = HUES[0]) => text.split(' ').map((w, i) => hue(w, HUES.indexOf(first) + i)).join(' ');
+// Only the [bracketed] words, counting colours on from `from`.
+const marked = (text, from = 0) => text.split(/\[(.+?)\]/).map((part, i) => (i % 2 ? hue(part, from + (i - 1) / 2) : esc(part))).join('');
+
 const contact = () => [
   `<a href="${profile.linkedin}">LinkedIn</a>`,
   profile.email && `<a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>`,
@@ -19,8 +27,8 @@ const modeSwitch = `
 const header = (home, links) => `
   <header class="pendant">
     <nav aria-label="Main">
-      <a class="pendant-name" href="${home}">${esc(profile.name)}</a>
-      ${links.map(([href, label]) => `<a href="${href}">${label}</a>`).join('')}
+      <a class="pendant-name" href="${home}">${hue(profile.name, 0)}</a>
+      ${links.map(([href, label], i) => `<a href="${href}">${hue(label, 1 + i * 2)}</a>`).join('')}
     </nav>
     ${modeSwitch}
   </header>`;
@@ -39,11 +47,17 @@ const xpRow = ({ when, title, where, points }) => `
     ${points ? list(points) : ''}
   </article>`;
 
+// The ink washes, the spiral over them, and the ring that follows the cursor.
+const backdrop = `
+  <div class="washes" aria-hidden="true"><canvas></canvas></div>
+  <canvas class="spiral" aria-hidden="true"></canvas>
+  <canvas class="cursor" aria-hidden="true"></canvas>`;
+
 /* ---------- home ---------- */
 
 const bay = (p) => `
   <li class="bay" data-project="${p.id}" data-color="${p.color}" style="--accent: var(--${p.color})">
-    <h3>${esc(p.name)}</h3>
+    <h3>${hue(p.name, HUES.indexOf(p.color))}</h3>
     <p>${esc(p.summary)}</p>
     <a class="button" href="./projects/${p.id}.html" aria-label="View more details about ${esc(p.name)}">View more details</a>
     <p class="standin" data-standin="${p.id}">Stand-in model until the CAD is ready.</p>
@@ -52,18 +66,18 @@ const bay = (p) => `
 const fullHome = () => `
   <main class="full">
     <section class="hero" id="top">
-      <h1 class="max-greeting"></h1>
-      <p>${esc(profile.title)}</p>
+      <h1 class="max-greeting" data-text="${esc(profile.greeting)}"></h1>
+      <p>${marked(profile.headline)}</p>
       <div class="max-spiral"><div class="intro-stage"></div></div>
     </section>
 
     <section class="say">
-      <p>${profile.statement.map((s) => `<span>${esc(s)}</span>`).join(' ')}</p>
+      ${profile.statement.map((s, i) => `<p>${marked(s, i * 2)}</p>`).join('\n      ')}
     </section>
 
     <section class="stage" id="projects" aria-labelledby="projects-title">
       <div class="stage-head">
-        <h2 id="projects-title">Projects</h2>
+        <h2 id="projects-title" aria-label="Projects">${[...'Projects'].map((c, i) => hue(c, i)).join('')}</h2>
         <p>
           <span class="for-mouse">Hover over one to run it, then drag it to turn it.</span>
           <span class="for-tap">Tap one to run it, then drag it to turn it.</span>
@@ -122,7 +136,7 @@ const simpleHome = () => `
   </main>`;
 
 export const homePage = () => `
-  <canvas class="spiral" aria-hidden="true"></canvas>
+  ${backdrop}
   ${header('#top', [['#projects', 'Projects'], ['#experience', 'Experience']])}
   ${fullHome()}
   ${simpleHome()}`;
@@ -135,23 +149,23 @@ export const projectPage = (id) => {
   const p = projects[i];
   const next = projects[(i + 1) % projects.length];
   const sections = p.sections.length
-    ? p.sections.map((s) => `
+    ? p.sections.map((s, k) => `
         <article class="entry">
-          <header><h2>${esc(s.title)}</h2></header>
+          <header><h2>${hue(s.title, HUES.indexOf(p.color) + 1 + k)}</h2></header>
           ${s.points ? list(s.points) : `<p>${esc(s.text)}</p>`}
         </article>`).join('')
     : `<article class="entry">
-          <header><h2>Write-up</h2></header>
+          <header><h2>${hue('Write-up', HUES.indexOf(p.color) + 1)}</h2></header>
           <p>The full write-up for this one is on its way.</p>
         </article>`;
   return `
-  <canvas class="spiral" aria-hidden="true"></canvas>
+  ${backdrop}
   ${header('../index.html', [['../index.html#projects', 'Projects'], ['../index.html#experience', 'Experience']])}
   <main class="project" data-project="${p.id}" data-color="${p.color}" style="--accent: var(--${p.color})">
     <section class="bench">
       <div class="bench-text">
-        <h1>${esc(p.name)}</h1>
-        ${p.when ? `<p class="when">${esc(p.when)}</p>` : ''}
+        <h1>${wordsInColour(p.name, p.color)}</h1>
+        ${p.when ? `<p class="when">${hue(p.when, HUES.indexOf(p.color))}</p>` : ''}
         <p class="bench-intro">${esc(p.intro)}</p>
       </div>
       <div class="viewer">
@@ -166,7 +180,7 @@ export const projectPage = (id) => {
     <div class="slab">
       <div class="block">
         ${sections}
-        <p class="next"><a href="./${next.id}.html">Next project: ${esc(next.name)}</a></p>
+        <p class="next"><a href="./${next.id}.html">Next project: ${hue(next.name, HUES.indexOf(next.color))}</a></p>
       </div>
       ${footer()}
     </div>

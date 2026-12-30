@@ -3,21 +3,24 @@
 // where that square belongs. Scrolling pulls the view back from the middle, so
 // the intro shrinks into the eye while the line keeps winding outward.
 import { theme } from './theme.js';
+import { grain } from './grain.js';
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const POLE = (5 + Math.sqrt(5)) / 10; // where a golden rectangle's spiral converges, as a share of its sides
 const INTRO = 8;        // squares in the intro, on a 34 x 21 grid
 const SEGMENTS = 56;    // per quarter turn
-const WEIGHT = 0.062;   // line width as a share of the arc's radius
+const WEIGHT = 0.07;    // line width as a share of the arc's radius
 const START = 0.1;      // line width where it leaves the intro, in grid units
-const TURN = 0.5;       // screens of scrolling per quarter turn
+const TURN = 0.4;       // screens of scrolling per quarter turn
 const TEASE = 0.09;     // how far the line runs on by itself once the intro has played
-const LEAD = 0.9;       // and how far it gets ahead of the scrolling after that
+const RUSH = 1.4;        // extra quarter turns packed into the first half screen, after the intro
+const LEAD = 2.7;       // and how far it races ahead once the scrolling starts, until it fills the window
 
 const COLOURS = ['red', 'apricot', 'green', 'sky', 'yellow', 'cobalt', 'orange', 'sage', 'pink'];
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const smooth = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
+const rush = (x) => 1 - (1 - clamp(x)) ** 2; // off at full speed, then settles
 const lerp = (a, b, t) => a + (b - a) * t;
 
 // Quarter arcs, each in the square that extends the rectangle so far.
@@ -39,19 +42,7 @@ function arcs(count) {
 // Width in grid units, `at` quarter turns out from the intro's edge.
 function weight(at) {
   const full = WEIGHT * 21 * PHI ** (at + 0.5);
-  return at < 0 ? full : lerp(START, full, smooth(at / 1.3));
-}
-
-// Specks of bare paper showing through the ink.
-function grain() {
-  const size = 256;
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = size;
-  const ctx = tile.getContext('2d');
-  const data = ctx.createImageData(size, size);
-  for (let i = 3; i < data.data.length; i += 4) data.data[i] = 105 * Math.random() ** 2.2;
-  ctx.putImageData(data, 0, 0);
-  return tile;
+  return at < 0 ? full : lerp(START, full, smooth(at / 0.8));
 }
 
 // `stops` are { at(), x, y, ink, hole }: from scroll position at() on, the eye
@@ -61,7 +52,7 @@ function grain() {
 export function startSpiral(canvas, { stops, slot = null, stage = null, from = 0 }) {
   const ctx = canvas.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const paper = grain();
+  const paper = grain(); // specks of bare paper showing through the ink
   const list = arcs(40);
   let w = 0;
   let h = 0;
@@ -103,7 +94,7 @@ export function startSpiral(canvas, { stops, slot = null, stage = null, from = 0
     if (i < 0) i = 0;
     const a = marks[i];
     const b = marks[i + 1] ?? a;
-    const t = b === a ? 0 : smooth((y - a.y0) / Math.max(1, b.y0 - a.y0));
+    const t = b === a ? 0 : (slot && i === 0 ? rush : smooth)((y - a.y0) / Math.max(1, b.y0 - a.y0));
     const spot = (m) => (m.x === undefined ? [box.x + box.w * POLE, box.y + box.h * POLE] : [m.x * w, m.y * h]);
     const [p, q] = [spot(a), spot(b)];
     return { x: lerp(p[0], q[0], t), y: lerp(p[1], q[1], t), ink: lerp(a.ink, b.ink, t), hole: lerp(a.hole ?? 0, b.hole ?? 0, t) };
@@ -112,14 +103,14 @@ export function startSpiral(canvas, { stops, slot = null, stage = null, from = 0
   function draw(y) {
     const still = calm.matches && slot;
     const v = view(y);
-    const turns = still ? 0 : from + y / (innerHeight * TURN);
+    const turns = still ? 0 : from + y / (innerHeight * TURN) + (slot ? RUSH * rush(y / (innerHeight * 0.6)) : 0);
     if (still) { v.x = box.x + box.w * POLE; v.y = box.y + box.h * POLE - y; v.hole = 0; }
     const scale = PHI ** -turns;
     const unit = (Math.max(box.w, box.h) / 34) * scale;
 
     let intro = 0;
     if (stage) {
-      intro = clamp((scale - 0.19) / 0.05);
+      intro = clamp((scale - 0.08) / 0.03);
       const seen = intro > 0.01;
       stage.style.display = seen ? '' : 'none';
       if (seen) {
@@ -131,7 +122,7 @@ export function startSpiral(canvas, { stops, slot = null, stage = null, from = 0
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const head = still ? 3 : turns + tease + LEAD * smooth((turns - from) / 1.8);
+    const head = still ? 3 : turns + tease + LEAD * (slot ? rush(turns / 1.8) : 1);
     list.forEach((arc, k) => {
       const at = k - INTRO;
       if (at >= head) return;

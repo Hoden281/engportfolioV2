@@ -11,8 +11,10 @@ const OTHERS = [
   { family: 'UnifrakturCook', weight: 700 }, { family: 'Black Ops One' }, { family: 'Caveat Brush' },
 ];
 
-// Left to right across the words: [on light, on dark]. `options.colours` replaces them with one list.
+// Left to right across the words: [on light, on dark]. `options.colours` replaces them with one list, used all the time.
 const COLOURS = [['#d9482f', '#ff8168'], ['#c06a00', '#ffab4d'], ['#967800', '#f6d55f'], ['#4f7d1f', '#b5de7f'], ['#1f7f66', '#58c9a8'], ['#1a7488', '#4fbcd4'], ['#275799', '#7fb0f5'], ['#4a3bb0', '#a99cff']];
+
+const MARKS = ",.'’!"; // punctuation keeps its typeface
 
 export function greeting(host, options = {}) {
   const text = options.text ?? 'Hello, I am Max';
@@ -60,7 +62,7 @@ export function greeting(host, options = {}) {
     pen.font = css(font, 200);
     l.slot.style.width = (pen.measureText(l.char).width / 200 * scale).toFixed(3) + 'em';
     l.glyph.style.font = `${font.weight ?? 400} ${scale.toFixed(3)}em/1 "${font.family}", system-ui, sans-serif`;
-    l.glyph.style.color = font === BASE ? '' : `light-dark(${l.colour[0]}, ${l.colour[1]})`;
+    l.glyph.style.color = font === BASE && !options.colours ? '' : `light-dark(${l.colour[0]}, ${l.colour[1]})`;
   }
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); return id; };
   const drop = id => { clearTimeout(id); timers.delete(id); };
@@ -80,7 +82,7 @@ export function greeting(host, options = {}) {
   function tick() {
     next = later(tick, 380 + Math.random() * 520);
     if (!visible || document.hidden) return;
-    const away = letters.filter(l => l.font !== BASE), home = letters.filter(l => l.font === BASE && l !== last && l.char !== ',');
+    const away = letters.filter(l => l.font !== BASE), home = letters.filter(l => l.font === BASE && l !== last && !MARKS.includes(l.char));
     if (away.length < Math.max(2, letters.length * .3) && home.length) play(last = pick(home)); // most letters stay put, so it always reads
   }
 
@@ -96,7 +98,7 @@ export function greeting(host, options = {}) {
       const wait = i * 55;
       l.slot.animate([{ opacity: 0, transform: 'translateY(.55em) scale(.3)' }, { opacity: 1, transform: 'translateY(-.08em) scale(1.08)', offset: .6 }, { opacity: 1, transform: 'none' }],
         { duration: 420, delay: wait, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
-      if (fonts.length && l.char !== ',') { set(l, pick(fonts)); l.timer = later(() => change(l, BASE), wait + 520 + Math.random() * 260); }
+      if (fonts.length && !MARKS.includes(l.char)) { set(l, pick(fonts)); l.timer = later(() => change(l, BASE), wait + 520 + Math.random() * 260); }
     });
     if (!still.matches) next = later(tick, letters.length * 55 + 1500);
   }
