@@ -39,6 +39,12 @@ const xpRow = ({ when, title, where, points }) => `
     ${points ? list(points) : ''}
   </article>`;
 
+// The ink washes, the spiral over them, and the ring that follows the cursor.
+const backdrop = `
+  <div class="washes" aria-hidden="true"><canvas></canvas></div>
+  <canvas class="spiral" aria-hidden="true"></canvas>
+  <canvas class="cursor" aria-hidden="true"></canvas>`;
+
 /* ---------- home ---------- */
 
 const bay = (p) => `
@@ -122,7 +128,7 @@ const simpleHome = () => `
   </main>`;
 
 export const homePage = () => `
-  <canvas class="spiral" aria-hidden="true"></canvas>
+  ${backdrop}
   ${header('#top', [['#projects', 'Projects'], ['#experience', 'Experience']])}
   ${fullHome()}
   ${simpleHome()}`;
@@ -145,7 +151,7 @@ export const projectPage = (id) => {
           <p>The full write-up for this one is on its way.</p>
         </article>`;
   return `
-  <canvas class="spiral" aria-hidden="true"></canvas>
+  ${backdrop}
   ${header('../index.html', [['../index.html#projects', 'Projects'], ['../index.html#experience', 'Experience']])}
   <main class="project" data-project="${p.id}" data-color="${p.color}" style="--accent: var(--${p.color})">
     <section class="bench">

@@ -55,6 +55,10 @@ GitHub Pages, Netlify, or any other static host.
   still works, and the site remembers their choice.
 - Colours are in `src/styles/theme.css`. The intro, the spiral, and the models read them
   too. Each project's own colour is its `color` in `src/content.js`.
+- The drifting ink behind the page is `src/washes.js`. `WASHES` sets each patch's colour,
+  place, and size, `STRENGTH` fades them all, and `DARKEST` keeps text on them readable.
+- `src/cursor.js` draws the dot and ring. They take the colour of the wash under them, and
+  are left out on touch screens and for visitors who reduce motion.
 - The first screen is the intro in `src/max-intro/`. `src/intro.js` picks its colours.
 - `src/spiral.js` carries the intro's golden spiral on down the page. `stops` in
   `src/home.js` sets where its centre sits and how strong it is in each section.

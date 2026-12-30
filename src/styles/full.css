@@ -1,7 +1,8 @@
-/* White paper, dark ink, and the colours in theme.css. --accent is a project's own colour. */
+/* Washes of ink on white paper, dark text, and the colours in theme.css. --accent is a project's own colour. */
 [data-mode='full'] {
   --display: 'Unbounded Variable', 'Arial Black', sans-serif;
   --accent: var(--red);
+  --quiet: #323549; /* secondary text: --ash, darkened to read on the washes */
   --text: 'Geist Variable', 'Segoe UI', sans-serif;
   --edge: clamp(20px, 5vw, 84px);
   scroll-behavior: smooth;
@@ -20,7 +21,12 @@
 }
 
 [data-mode='full'] {
-  .spiral { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; }
+  .washes, .spiral, .cursor { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+  .washes { z-index: 0; }
+  .washes canvas { width: 100%; height: 100%; }
+  .washes::after { content: ''; position: absolute; inset: 0; background: var(--grain) 0 0 / var(--grain-size); }
+  .spiral { z-index: 1; }
+  .cursor { z-index: 20; }
   main { position: relative; }
   /* The line runs behind the words, so small text carries a white halo. */
   main :is(p, li, dt, h3, label) { text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 8px #fff; }
@@ -78,7 +84,7 @@
   .bay { position: absolute; z-index: 3; top: 0; left: 0; width: 300px; opacity: 0; pointer-events: none; transition: opacity 0.12s; /* still reachable with Tab, which opens it */ }
   .bay.is-active { opacity: 1; pointer-events: auto; transition: opacity 0.25s 0.2s; }
   .bay h3 { font-size: 1.4rem; line-height: 1.18; margin-bottom: 12px; }
-  .bay p.standin { margin-top: 14px; font-size: 0.8125rem; line-height: 1.45; color: var(--ash); }
+  .bay p.standin { margin-top: 14px; font-size: 0.8125rem; line-height: 1.45; color: var(--quiet); }
 
   .button {
     display: inline-block; margin-top: 18px; padding: 11px 18px; border: 0; border-radius: 6px;
@@ -96,9 +102,9 @@
   .xp-head h2 { grid-column: 1 / 3; font-size: clamp(2.6rem, 5.6vw, 6.4rem); line-height: 0.95; margin-left: -0.04em; }
   .xp-head p { font-size: 1.25rem; line-height: 1.5; max-width: 40ch; }
   .xp-row { padding: 48px 0; border-bottom: 1px solid var(--line); }
-  .xp-when, .chips dt { color: var(--ash); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9375rem; line-height: 1.7; }
+  .xp-when, .chips dt { color: var(--quiet); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9375rem; line-height: 1.7; }
   .xp-what h3 { font: 600 clamp(1.3rem, 1.85vw, 1.95rem)/1.02 var(--text); letter-spacing: -0.03em; text-transform: uppercase; }
-  .xp-what p { margin-top: 10px; color: var(--ash); font-size: 1.125rem; }
+  .xp-what p { margin-top: 10px; color: var(--quiet); font-size: 1.125rem; }
   .xp-row li { position: relative; padding-left: 30px; font-size: 1.125rem; line-height: 1.55; max-width: 62ch; }
   .xp-row li + li { margin-top: 14px; }
   .xp-row li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 13px; height: 1px; background: var(--ash); }

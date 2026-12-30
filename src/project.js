@@ -1,9 +1,12 @@
 import './styles/site.css';
 import { setupMode, setupHeader } from './mode.js';
+import { startWashes } from './washes.js';
+import { startCursor } from './cursor.js';
 import { startSpiral } from './spiral.js';
 
 setupMode();
 setupHeader();
+startCursor(document.querySelector('.cursor'), startWashes(document.querySelector('.washes')));
 startSpiral(document.querySelector('.spiral'), {
   from: 6,
   stops: (tall) => [

@@ -1,5 +1,7 @@
 import './styles/site.css';
 import { setupMode, setupHeader, setupAnchors, mode } from './mode.js';
+import { startWashes } from './washes.js';
+import { startCursor } from './cursor.js';
 import { startSpiral } from './spiral.js';
 import { startIntro } from './intro.js';
 
@@ -9,6 +11,7 @@ setupAnchors();
 
 const $ = (selector) => document.querySelector(selector);
 const top = (selector) => () => $(selector).getBoundingClientRect().top + scrollY;
+startCursor($('.cursor'), startWashes($('.washes')));
 const spiral = startSpiral($('.spiral'), {
   slot: $('.max-spiral'),
   stage: $('.intro-stage'),

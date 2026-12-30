@@ -3,6 +3,7 @@
 // where that square belongs. Scrolling pulls the view back from the middle, so
 // the intro shrinks into the eye while the line keeps winding outward.
 import { theme } from './theme.js';
+import { grain } from './grain.js';
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const POLE = (5 + Math.sqrt(5)) / 10; // where a golden rectangle's spiral converges, as a share of its sides
@@ -42,18 +43,6 @@ function weight(at) {
   return at < 0 ? full : lerp(START, full, smooth(at / 1.3));
 }
 
-// Specks of bare paper showing through the ink.
-function grain() {
-  const size = 256;
-  const tile = document.createElement('canvas');
-  tile.width = tile.height = size;
-  const ctx = tile.getContext('2d');
-  const data = ctx.createImageData(size, size);
-  for (let i = 3; i < data.data.length; i += 4) data.data[i] = 105 * Math.random() ** 2.2;
-  ctx.putImageData(data, 0, 0);
-  return tile;
-}
-
 // `stops` are { at(), x, y, ink, hole }: from scroll position at() on, the eye
 // of the spiral sits at (x, y) as a share of the window, the line is `ink`
 // strong, and turns smaller than `hole` px are left out.
@@ -61,7 +50,7 @@ function grain() {
 export function startSpiral(canvas, { stops, slot = null, stage = null, from = 0 }) {
   const ctx = canvas.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const paper = grain();
+  const paper = grain(); // specks of bare paper showing through the ink
   const list = arcs(40);
   let w = 0;
   let h = 0;
